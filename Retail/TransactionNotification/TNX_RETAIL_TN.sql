@@ -681,9 +681,9 @@ IF :object_type = 'TNXPCRUDO' AND (:transaction_type = 'A' OR :transaction_type 
 
     SELECT COUNT(*) INTO lv_cnt
 
-    FROM "ALJAZEERAUAT"."@TNX_ITEMDISC" I0
+    FROM "@TNX_ITEMDISC" I0
 
-    INNER JOIN "ALJAZEERAUAT"."@TNX_ITEMDISC_C0" I1
+    INNER JOIN "@TNX_ITEMDISC_C0" I1
 
         ON I0."DocEntry" = I1."DocEntry"
 
@@ -691,7 +691,7 @@ IF :object_type = 'TNXPCRUDO' AND (:transaction_type = 'A' OR :transaction_type 
 
             SELECT P0."U_TNXBRC"
 
-            FROM "ALJAZEERAUAT"."@TNX_PCRT" P0
+            FROM "@TNX_PCRT" P0
 
             WHERE P0."DocEntry" = :list_of_cols_val_tab_del
 
@@ -701,7 +701,7 @@ IF :object_type = 'TNXPCRUDO' AND (:transaction_type = 'A' OR :transaction_type 
 
             SELECT TRIM(P0."U_TNXPUTP")
 
-            FROM "ALJAZEERAUAT"."@TNX_PCRT" P0
+            FROM "@TNX_PCRT" P0
 
             WHERE P0."DocEntry" = :list_of_cols_val_tab_del
 
@@ -713,7 +713,7 @@ IF :object_type = 'TNXPCRUDO' AND (:transaction_type = 'A' OR :transaction_type 
 
                 SELECT P1."U_ItemCode"
 
-                FROM "ALJAZEERAUAT"."@TNX_PCRT_C1" P1
+                FROM "@TNX_PCRT_C1" P1
 
                 WHERE P1."DocEntry" = :list_of_cols_val_tab_del
 
@@ -725,7 +725,7 @@ IF :object_type = 'TNXPCRUDO' AND (:transaction_type = 'A' OR :transaction_type 
 
                 SELECT P1."U_BrCode"
 
-                FROM "ALJAZEERAUAT"."@TNX_PCRT_C1" P1
+                FROM "@TNX_PCRT_C1" P1
 
                 WHERE P1."DocEntry" = :list_of_cols_val_tab_del
 
@@ -741,7 +741,7 @@ IF :object_type = 'TNXPCRUDO' AND (:transaction_type = 'A' OR :transaction_type 
 
                   (SELECT P0."U_FDATEF"
 
-                   FROM "ALJAZEERAUAT"."@TNX_PCRT" P0
+                   FROM "@TNX_PCRT" P0
 
                    WHERE P0."DocEntry" = :list_of_cols_val_tab_del),
 
@@ -753,7 +753,7 @@ IF :object_type = 'TNXPCRUDO' AND (:transaction_type = 'A' OR :transaction_type 
 
                   (SELECT P0."U_FTIMEF"
 
-                   FROM "ALJAZEERAUAT"."@TNX_PCRT" P0
+                   FROM "@TNX_PCRT" P0
 
                    WHERE P0."DocEntry" = :list_of_cols_val_tab_del), 0)), 4, '0'), 1, 2) || ':' ||
 
@@ -761,7 +761,7 @@ IF :object_type = 'TNXPCRUDO' AND (:transaction_type = 'A' OR :transaction_type 
 
                   (SELECT P0."U_FTIMEF"
 
-                   FROM "ALJAZEERAUAT"."@TNX_PCRT" P0
+                   FROM "@TNX_PCRT" P0
 
                    WHERE P0."DocEntry" = :list_of_cols_val_tab_del), 0)), 4, '0'), 3, 2),
 
@@ -790,7 +790,7 @@ IF :object_type = 'TNXPCRUDO' AND (:transaction_type = 'A' OR :transaction_type 
 
                   (SELECT P0."U_TDATEF"
 
-                   FROM "ALJAZEERAUAT"."@TNX_PCRT" P0
+                   FROM "@TNX_PCRT" P0
 
                    WHERE P0."DocEntry" = :list_of_cols_val_tab_del),
 
@@ -802,7 +802,7 @@ IF :object_type = 'TNXPCRUDO' AND (:transaction_type = 'A' OR :transaction_type 
 
                   (SELECT P0."U_TTIMEF"
 
-                   FROM "ALJAZEERAUAT"."@TNX_PCRT" P0
+                   FROM "@TNX_PCRT" P0
 
                    WHERE P0."DocEntry" = :list_of_cols_val_tab_del), 0)), 4, '0'), 1, 2) || ':' ||
 
@@ -810,7 +810,7 @@ IF :object_type = 'TNXPCRUDO' AND (:transaction_type = 'A' OR :transaction_type 
 
                   (SELECT P0."U_TTIMEF"
 
-                   FROM "ALJAZEERAUAT"."@TNX_PCRT" P0
+                   FROM "@TNX_PCRT" P0
 
                    WHERE P0."DocEntry" = :list_of_cols_val_tab_del), 0)), 4, '0'), 3, 2),
 
@@ -854,7 +854,7 @@ IF :object_type = 'TNX_ITEMUP_UDO' AND (:transaction_type = 'A' OR :transaction_
     SELECT COUNT(*) INTO lv_dupdoc
     FROM (
         SELECT TRIM(T0."U_BarCode")
-        FROM "ALJAZEERAUAT"."@TNX_ITEMUP_C2" T0
+        FROM "@TNX_ITEMUP_C2" T0
         WHERE T0."DocEntry" = :list_of_cols_val_tab_del
           AND IFNULL(TRIM(T0."U_BarCode"), '') <> ''
         GROUP BY TRIM(T0."U_BarCode")
@@ -871,7 +871,7 @@ IF :object_type = 'TNX_ITEMUP_UDO' AND (:transaction_type = 'A' OR :transaction_
  
         SELECT IFNULL(MAX(T0."U_BarCode"), '') 
         INTO lv_barcode
-        FROM "ALJAZEERAUAT"."@TNX_ITEMUP_C2" T0
+        FROM "@TNX_ITEMUP_C2" T0
         WHERE T0."DocEntry" = :list_of_cols_val_tab_del
           AND IFNULL(TRIM(T0."U_BarCode"), '') <> ''
           AND (
@@ -1223,7 +1223,7 @@ IF :object_type = 'TNX_ITEMUP_UDO' AND (:transaction_type = 'A' OR :transaction_
     SELECT COUNT(*) INTO lv_dupdoc
     FROM (
         SELECT TRIM(T0."U_BarCode")
-        FROM "ALJAZEERAUAT"."@TNX_ITEMUP_C2" T0
+        FROM "@TNX_ITEMUP_C2" T0
         WHERE T0."DocEntry" = :list_of_cols_val_tab_del
           AND IFNULL(TRIM(T0."U_BarCode"), '') <> ''
         GROUP BY TRIM(T0."U_BarCode")
@@ -1240,7 +1240,7 @@ IF :object_type = 'TNX_ITEMUP_UDO' AND (:transaction_type = 'A' OR :transaction_
  
         SELECT IFNULL(MAX(T0."U_BarCode"), '') 
         INTO lv_barcode
-        FROM "ALJAZEERAUAT"."@TNX_ITEMUP_C2" T0
+        FROM "@TNX_ITEMUP_C2" T0
         WHERE T0."DocEntry" = :list_of_cols_val_tab_del
           AND IFNULL(TRIM(T0."U_BarCode"), '') <> ''
           AND (

@@ -236,8 +236,10 @@
     <Compile Include="4.BusinessClasses\04.Addon Forms\Cls_GetDetails.vb" />
     <Compile Include="4.BusinessClasses\04.Addon Forms\Cls_ItemMasterDataUpload.vb" />
     <Compile Include="4.BusinessClasses\04.Addon Forms\Cls_ProductEnquiry.vb" />
+    <Compile Include="4.BusinessClasses\04.Addon Forms\CompanyDocuments.vb" />
     <Compile Include="4.BusinessClasses\04.Addon Forms\Configuration.vb" />
     <Compile Include="4.BusinessClasses\04.Addon Forms\dataHelper.vb" />
+    <Compile Include="4.BusinessClasses\04.Addon Forms\DocMaster.vb" />
     <Compile Include="4.BusinessClasses\04.Addon Forms\EmailHistory.vb" />
     <Compile Include="4.BusinessClasses\04.Addon Forms\MessageConfiguration.vb" />
     <Compile Include="4.BusinessClasses\04.Addon Forms\MessengerConfiguration.vb" />
@@ -421,6 +423,8 @@
     <EmbeddedResource Include="5.XML\SalesBlanketAgreementMaster.xml" />
     <EmbeddedResource Include="5.XML\PriceChangeRequestNew1.xml" />
     <EmbeddedResource Include="5.XML\PettyCashTypeMaster.xml" />
+    <EmbeddedResource Include="5.XML\CompanyDocuments.xml" />
+    <EmbeddedResource Include="5.XML\DocumentMaster.xml" />
     <Content Include="5.XML\Stockwz1.xml" />
     <EmbeddedResource Include="5.XML\TransferRepRp.xml" />
     <EmbeddedResource Include="5.XML\SubGroup.xml" />

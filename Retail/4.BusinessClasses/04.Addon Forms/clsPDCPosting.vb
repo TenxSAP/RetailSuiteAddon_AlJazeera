@@ -20,7 +20,7 @@
 
             objMatrix1.Columns.Item("ChequeSum").ColumnSetting.SumType = SAPbouiCOM.BoColumnSumType.bst_Auto
 
-            Dim sQury As String = " Select T0.""BPLId"" ,  T1.""BPLName"" From USR6 T0 Inner Join " & _
+            Dim sQury As String = " Select T0.""BPLId"" ,  T1.""BPLName"" From USR6 T0 Inner Join " &
                                   " OBPL T1 On T1.""BPLId"" = T0.""BPLId"" Where ""UserCode"" = '" & objMain.objCompany.UserName & "' Order By T0.""BPLId""  "
             objComboBox = objForm.Items.Item("19").Specific
             objMain.objUtilities.ComboBoxLoadValues(objComboBox, sQury)
@@ -28,7 +28,7 @@
             objForm.Items.Item("19").DisplayDesc = True
 
             If objComboBox.ValidValues.Count <> 0 Then
-                objComboBox.Select(1, SAPbouiCOM.BoSearchKey.psk_Index)              
+                objComboBox.Select(1, SAPbouiCOM.BoSearchKey.psk_Index)
             End If
 
             objForm.Items.Item("27").ForeColor = ColorTranslator.ToOle(Color.DarkGreen)
@@ -63,7 +63,7 @@
             'objForm.Items.Item("Item_13").SetAutoManagedAttribute(SAPbouiCOM.BoAutoManagedAttr.ama_Editable, 4, SAPbouiCOM.BoModeVisualBehavior.mvb_True)
 
             objForm.Items.Item("17").SetAutoManagedAttribute(SAPbouiCOM.BoAutoManagedAttr.ama_Editable, -1, SAPbouiCOM.BoModeVisualBehavior.mvb_False)
-            objForm.Items.Item("17").SetAutoManagedAttribute(SAPbouiCOM.BoAutoManagedAttr.ama_Editable, 4, SAPbouiCOM.BoModeVisualBehavior.mvb_True)        
+            objForm.Items.Item("17").SetAutoManagedAttribute(SAPbouiCOM.BoAutoManagedAttr.ama_Editable, 4, SAPbouiCOM.BoModeVisualBehavior.mvb_True)
 
             objForm.Items.Item("PostJE").SetAutoManagedAttribute(SAPbouiCOM.BoAutoManagedAttr.ama_Editable, -1, SAPbouiCOM.BoModeVisualBehavior.mvb_False)
             objForm.Items.Item("PostJE").SetAutoManagedAttribute(SAPbouiCOM.BoAutoManagedAttr.ama_Editable, 1, SAPbouiCOM.BoModeVisualBehavior.mvb_True)
@@ -214,41 +214,183 @@
                             rs = objMain.objCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
                             rs.DoQuery(DetailsQuery)
 
-                            objMatrix1.Clear()
-                            oDBs_Details1.Clear()
-                            objMatrix1.FlushToDataSource()
-                            objMatrix1.AutoResizeColumns()
-                            For i As Integer = 1 To rs.RecordCount
-                                Dim DocDate As Date = CDate(rs.Fields.Item("DocDate").Value)
-                                Dim DueDate As Date = CDate(rs.Fields.Item("DueDate").Value)
-                                objMatrix1.AddRow()
-                                oDBs_Details1.SetValue("LineId", oDBs_Details1.Offset, i)
-                                oDBs_Details1.SetValue("U_DocEntry", oDBs_Details1.Offset, rs.Fields.Item("DocEntry").Value)
-                                oDBs_Details1.SetValue("U_DocDate", oDBs_Details1.Offset, DocDate.ToString("yyyyMMdd"))
-                                oDBs_Details1.SetValue("U_CardCode", oDBs_Details1.Offset, rs.Fields.Item("CardCode").Value)
-                                oDBs_Details1.SetValue("U_CardName", oDBs_Details1.Offset, rs.Fields.Item("CardName").Value)
-                                oDBs_Details1.SetValue("U_ChequeNo", oDBs_Details1.Offset, rs.Fields.Item("CheckNum").Value)
-                                oDBs_Details1.SetValue("U_DueDate", oDBs_Details1.Offset, DueDate.ToString("yyyyMMdd"))
-                                oDBs_Details1.SetValue("U_ChequeSm", oDBs_Details1.Offset, rs.Fields.Item("CheckSum").Value)
-                                oDBs_Details1.SetValue("U_AcctNum", oDBs_Details1.Offset, rs.Fields.Item("AcctCode").Value)
-                                oDBs_Details1.SetValue("U_AcctName", oDBs_Details1.Offset, rs.Fields.Item("AcctName").Value)
-                                oDBs_Details1.SetValue("U_DepositA", oDBs_Details1.Offset, rs.Fields.Item("U_DepositeA").Value)
-                                oDBs_Details1.SetValue("U_JeNo", oDBs_Details1.Offset, "")
-                                oDBs_Details1.SetValue("U_Required", oDBs_Details1.Offset, "N")
-                                If rs.Fields.Item("U_Issued").Value = "Y" Then
-                                    oDBs_Details1.SetValue("U_Issued", oDBs_Details1.Offset, "Y")
-                                Else
-                                    oDBs_Details1.SetValue("U_Issued", oDBs_Details1.Offset, "N")
-                                End If
-                                If rs.Fields.Item("U_Approved").Value = "Y" Then
-                                    oDBs_Details1.SetValue("U_Approved", oDBs_Details1.Offset, "Y")
-                                Else
-                                    oDBs_Details1.SetValue("U_Approved", oDBs_Details1.Offset, "N")
-                                End If
-                                oDBs_Details1.SetValue("U_RecvNm", oDBs_Details1.Offset, rs.Fields.Item("U_RECNM").Value)
-                                objMatrix1.SetLineData(i)
-                                rs.MoveNext()
-                            Next
+                            If objForm.Mode = SAPbouiCOM.BoFormMode.fm_ADD_MODE Then
+                                objMatrix1.Clear()
+                                oDBs_Details1.Clear()
+                                objMatrix1.FlushToDataSource()
+                                objMatrix1.AutoResizeColumns()
+                                For i As Integer = 1 To rs.RecordCount
+                                    Dim DocDate As Date = CDate(rs.Fields.Item("DocDate").Value)
+                                    Dim DueDate As Date = CDate(rs.Fields.Item("DueDate").Value)
+                                    objMatrix1.AddRow()
+                                    oDBs_Details1.SetValue("LineId", oDBs_Details1.Offset, i)
+                                    oDBs_Details1.SetValue("U_DocEntry", oDBs_Details1.Offset, rs.Fields.Item("DocEntry").Value)
+                                    oDBs_Details1.SetValue("U_DocDate", oDBs_Details1.Offset, DocDate.ToString("yyyyMMdd"))
+                                    oDBs_Details1.SetValue("U_CardCode", oDBs_Details1.Offset, rs.Fields.Item("CardCode").Value)
+                                    oDBs_Details1.SetValue("U_CardName", oDBs_Details1.Offset, rs.Fields.Item("CardName").Value)
+                                    oDBs_Details1.SetValue("U_ChequeNo", oDBs_Details1.Offset, rs.Fields.Item("CheckNum").Value)
+                                    oDBs_Details1.SetValue("U_DueDate", oDBs_Details1.Offset, DueDate.ToString("yyyyMMdd"))
+                                    oDBs_Details1.SetValue("U_ChequeSm", oDBs_Details1.Offset, rs.Fields.Item("CheckSum").Value)
+                                    oDBs_Details1.SetValue("U_AcctNum", oDBs_Details1.Offset, rs.Fields.Item("AcctCode").Value)
+                                    oDBs_Details1.SetValue("U_AcctName", oDBs_Details1.Offset, rs.Fields.Item("AcctName").Value)
+                                    oDBs_Details1.SetValue("U_DepositA", oDBs_Details1.Offset, rs.Fields.Item("U_DepositeA").Value)
+                                    oDBs_Details1.SetValue("U_JeNo", oDBs_Details1.Offset, "")
+                                    oDBs_Details1.SetValue("U_Required", oDBs_Details1.Offset, "N")
+                                    If rs.Fields.Item("U_Issued").Value = "Y" Then
+                                        oDBs_Details1.SetValue("U_Issued", oDBs_Details1.Offset, "Y")
+                                    Else
+                                        oDBs_Details1.SetValue("U_Issued", oDBs_Details1.Offset, "N")
+                                    End If
+                                    If rs.Fields.Item("U_Approved").Value = "Y" Then
+                                        oDBs_Details1.SetValue("U_Approved", oDBs_Details1.Offset, "Y")
+                                    Else
+                                        oDBs_Details1.SetValue("U_Approved", oDBs_Details1.Offset, "N")
+                                    End If
+                                    oDBs_Details1.SetValue("U_RecvNm", oDBs_Details1.Offset, rs.Fields.Item("U_RECNM").Value)
+                                    objMatrix1.SetLineData(i)
+                                    rs.MoveNext()
+                                Next
+                            ElseIf objForm.Mode = SAPbouiCOM.BoFormMode.fm_UPDATE_MODE OrElse objForm.Mode = SAPbouiCOM.BoFormMode.fm_OK_MODE Then
+                                objForm.Freeze(True)
+                                Try
+                                    objMatrix1.FlushToDataSource()
+
+                                    ' Fetch only rows already saved in the document from the database
+                                    Dim docEntry As String = oDBs_Head.GetValue("DocEntry", 0).ToString().Trim()
+                                    Dim savedKeyCounts As New Dictionary(Of String, Integer)(StringComparer.OrdinalIgnoreCase)
+                                    If docEntry <> "" Then
+                                        Dim savedQuery As String = "SELECT ""U_DocEntry"", ""U_ChequeNo"" FROM ""@ME_PDC_C0"" WHERE ""DocEntry"" = '" & docEntry.Replace("'", "''") & "' ORDER BY ""LineId"""
+                                        Dim rsSaved As SAPbobsCOM.Recordset = objMain.objCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+                                        rsSaved.DoQuery(savedQuery)
+                                        If rsSaved.RecordCount > 0 Then
+                                            Dim fSavedDocEntry As SAPbobsCOM.Field = rsSaved.Fields.Item("U_DocEntry")
+                                            Dim fSavedChequeNo As SAPbobsCOM.Field = rsSaved.Fields.Item("U_ChequeNo")
+                                            While Not rsSaved.EoF
+                                                Dim sDocEntry As String = fSavedDocEntry.Value.ToString().Trim()
+                                                If sDocEntry <> "" Then
+                                                    Dim sKey As String = sDocEntry & "|" & fSavedChequeNo.Value.ToString().Trim()
+                                                    Dim cnt As Integer = 0
+                                                    savedKeyCounts.TryGetValue(sKey, cnt)
+                                                    savedKeyCounts(sKey) = cnt + 1
+                                                End If
+                                                rsSaved.MoveNext()
+                                            End While
+                                        End If
+                                    End If
+
+                                    ' Single pass over datasource to classify saved vs unsaved rows and collect existing keys
+                                    Dim totalCurrentRows As Integer = oDBs_Details1.Size
+                                    Dim rowsToRemove As New List(Of Integer)()
+                                    Dim existingKeys As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase)
+
+                                    For idx As Integer = 0 To totalCurrentRows - 1
+                                        Dim exDocEntry As String = oDBs_Details1.GetValue("U_DocEntry", idx).ToString().Trim()
+                                        Dim exKey As String = exDocEntry & "|" & oDBs_Details1.GetValue("U_ChequeNo", idx).ToString().Trim()
+                                        Dim remainingCount As Integer = 0
+                                        If exDocEntry <> "" AndAlso savedKeyCounts.TryGetValue(exKey, remainingCount) AndAlso remainingCount > 0 Then
+                                            savedKeyCounts(exKey) = remainingCount - 1
+                                            existingKeys.Add(exKey)
+                                        Else
+                                            rowsToRemove.Add(idx)
+                                        End If
+                                    Next
+
+                                    ' Remove unsaved rows from datasource in memory (no per-row UI DeleteRow calls)
+                                    Dim removedAny As Boolean = (rowsToRemove.Count > 0)
+                                    If removedAny Then
+                                        If existingKeys.Count = 0 Then
+                                            oDBs_Details1.Clear()
+                                        Else
+                                            For i As Integer = rowsToRemove.Count - 1 To 0 Step -1
+                                                oDBs_Details1.RemoveRecord(rowsToRemove(i))
+                                            Next
+                                        End If
+                                    End If
+
+                                    ' Ensure sequential LineIds for preserved saved rows in memory
+                                    Dim existingRowCount As Integer = oDBs_Details1.Size
+                                    Dim lineIdChanged As Boolean = False
+                                    For idx As Integer = 0 To existingRowCount - 1
+                                        Dim expectedLineId As String = (idx + 1).ToString()
+                                        If oDBs_Details1.GetValue("LineId", idx).ToString().Trim() <> expectedLineId Then
+                                            oDBs_Details1.SetValue("LineId", idx, expectedLineId)
+                                            lineIdChanged = True
+                                        End If
+                                    Next
+
+                                    ' Append only newly fetched records directly to datasource using cached Field references
+                                    Dim newOffset As Integer = existingRowCount
+                                    Dim nextLineId As Integer = existingRowCount + 1
+                                    Dim addedCount As Integer = 0
+
+                                    If rs.RecordCount > 0 Then
+                                        Dim fDocEntry As SAPbobsCOM.Field = rs.Fields.Item("DocEntry")
+                                        Dim fDocDate As SAPbobsCOM.Field = rs.Fields.Item("DocDate")
+                                        Dim fCardCode As SAPbobsCOM.Field = rs.Fields.Item("CardCode")
+                                        Dim fCardName As SAPbobsCOM.Field = rs.Fields.Item("CardName")
+                                        Dim fCheckNum As SAPbobsCOM.Field = rs.Fields.Item("CheckNum")
+                                        Dim fDueDate As SAPbobsCOM.Field = rs.Fields.Item("DueDate")
+                                        Dim fCheckSum As SAPbobsCOM.Field = rs.Fields.Item("CheckSum")
+                                        Dim fAcctCode As SAPbobsCOM.Field = rs.Fields.Item("AcctCode")
+                                        Dim fAcctName As SAPbobsCOM.Field = rs.Fields.Item("AcctName")
+                                        Dim fDepositA As SAPbobsCOM.Field = rs.Fields.Item("U_DepositeA")
+                                        Dim fIssued As SAPbobsCOM.Field = rs.Fields.Item("U_Issued")
+                                        Dim fApproved As SAPbobsCOM.Field = rs.Fields.Item("U_Approved")
+                                        Dim fRecvNm As SAPbobsCOM.Field = rs.Fields.Item("U_RECNM")
+
+                                        While Not rs.EoF
+                                            Dim docEntryVal As Object = fDocEntry.Value
+                                            Dim checkNumVal As Object = fCheckNum.Value
+                                            Dim key As String = docEntryVal.ToString().Trim() & "|" & checkNumVal.ToString().Trim()
+
+                                            If existingKeys.Add(key) Then
+                                                Dim DocDate As Date = CDate(fDocDate.Value)
+                                                Dim DueDate As Date = CDate(fDueDate.Value)
+
+                                                oDBs_Details1.InsertRecord(newOffset)
+                                                oDBs_Details1.SetValue("LineId", newOffset, nextLineId)
+                                                oDBs_Details1.SetValue("U_DocEntry", newOffset, docEntryVal)
+                                                oDBs_Details1.SetValue("U_DocDate", newOffset, DocDate.ToString("yyyyMMdd"))
+                                                oDBs_Details1.SetValue("U_CardCode", newOffset, fCardCode.Value)
+                                                oDBs_Details1.SetValue("U_CardName", newOffset, fCardName.Value)
+                                                oDBs_Details1.SetValue("U_ChequeNo", newOffset, checkNumVal)
+                                                oDBs_Details1.SetValue("U_DueDate", newOffset, DueDate.ToString("yyyyMMdd"))
+                                                oDBs_Details1.SetValue("U_ChequeSm", newOffset, fCheckSum.Value)
+                                                oDBs_Details1.SetValue("U_AcctNum", newOffset, fAcctCode.Value)
+                                                oDBs_Details1.SetValue("U_AcctName", newOffset, fAcctName.Value)
+                                                oDBs_Details1.SetValue("U_DepositA", newOffset, fDepositA.Value)
+                                                oDBs_Details1.SetValue("U_JeNo", newOffset, "")
+                                                oDBs_Details1.SetValue("U_Required", newOffset, "N")
+                                                oDBs_Details1.SetValue("U_Issued", newOffset, If(fIssued.Value.ToString() = "Y", "Y", "N"))
+                                                oDBs_Details1.SetValue("U_Approved", newOffset, If(fApproved.Value.ToString() = "Y", "Y", "N"))
+                                                oDBs_Details1.SetValue("U_RecvNm", newOffset, fRecvNm.Value)
+                                                oDBs_Details1.SetValue("U_PostDate", newOffset, "")
+
+                                                newOffset += 1
+                                                nextLineId += 1
+                                                addedCount += 1
+                                            End If
+
+                                            rs.MoveNext()
+                                        End While
+                                    End If
+
+                                    ' Single bulk UI refresh only if anything changed
+                                    If addedCount > 0 OrElse removedAny OrElse lineIdChanged Then
+                                        If oDBs_Details1.Size = 0 Then
+                                            objMatrix1.Clear()
+                                        Else
+                                            objMatrix1.LoadFromDataSource()
+                                            objMatrix1.AutoResizeColumns()
+                                        End If
+                                        If objForm.Mode = SAPbouiCOM.BoFormMode.fm_OK_MODE AndAlso addedCount > 0 Then
+                                            objForm.Mode = SAPbouiCOM.BoFormMode.fm_UPDATE_MODE
+                                        End If
+                                    End If
+                                Finally
+                                    objForm.Freeze(False)
+                                End Try
+                            End If
                         End If
                         Me.TotalChequeAmt(objForm.UniqueID)
                     End If
@@ -673,10 +815,10 @@
             objMatrix1 = objForm.Items.Item("Mtx").Specific
 
             For i As Integer = 1 To objMatrix1.RowCount Step 1
-                Dim UpdateFlag As String = " Update T0 set  ""U_Issued"" = '" & objMatrix1.Columns.Item("V_0").Cells.Item(i).Specific.Value.ToString().Trim() & "'  , ""U_RECNM"" = '" & objMatrix1.Columns.Item("V_1").Cells.Item(i).Specific.Value.ToString().Trim() & "'  , ""U_Approved"" = '" & objMatrix1.Columns.Item("V_2").Cells.Item(i).Specific.Value.ToString().Trim() & "' From VPM1 T0 " & _
+                Dim UpdateFlag As String = " Update T0 set  ""U_Issued"" = '" & objMatrix1.Columns.Item("V_0").Cells.Item(i).Specific.Value.ToString().Trim() & "'  , ""U_RECNM"" = '" & objMatrix1.Columns.Item("V_1").Cells.Item(i).Specific.Value.ToString().Trim() & "'  , ""U_Approved"" = '" & objMatrix1.Columns.Item("V_2").Cells.Item(i).Specific.Value.ToString().Trim() & "' From VPM1 T0 " &
                                            " Inner Join OVPM T2 On (T0.""DocNum""=T2.""DocEntry"") where T2.""Canceled"" ='N' and T0.""CheckNum""='" & objMatrix1.Columns.Item("ChequeNum").Cells.Item(i).Specific.Value.ToString().Trim() & "' and T2.""CardCode""='" & objMatrix1.Columns.Item("CardCode").Cells.Item(i).Specific.Value.ToString().Trim() & "' and T2.""DocEntry""='" & objMatrix1.Columns.Item("DocEntry").Cells.Item(i).Specific.Value.ToString().Trim() & "'"
                 Dim oRsUpdateFlags As SAPbobsCOM.Recordset = objMain.objCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
-                oRsUpdateFlags.DoQuery(UpdateFlag)              
+                oRsUpdateFlags.DoQuery(UpdateFlag)
             Next
 
         Catch ex As Exception
@@ -689,7 +831,7 @@
             oDBs_Head = objForm.DataSources.DBDataSources.Item("@ME_PDC")
             oDBs_Details1 = objForm.DataSources.DBDataSources.Item("@ME_PDC_C0")
             objMatrix1 = objForm.Items.Item("Mtx").Specific
-          
+
             If objForm.Items.Item("From").Specific.Value = "" Then
                 objMain.objApplication.StatusBar.SetText("From Date  Cannot be Left Blank", SAPbouiCOM.BoMessageTime.bmt_Short, SAPbouiCOM.BoStatusBarMessageType.smt_Error)
                 Return False

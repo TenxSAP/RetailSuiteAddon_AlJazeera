@@ -27,6 +27,8 @@ Public Class clsPostMultipleAPCreditMemos
             objForm.DataSources.UserDataSources.Add("U_SERIES", SAPbouiCOM.BoDataType.dt_LONG_TEXT)
             objForm.DataSources.UserDataSources.Add("U_SUPCD", SAPbouiCOM.BoDataType.dt_SHORT_TEXT)
             objForm.DataSources.UserDataSources.Add("U_SUPNM", SAPbouiCOM.BoDataType.dt_SHORT_TEXT)
+            objForm.DataSources.UserDataSources.Add("U_APCMN", SAPbouiCOM.BoDataType.dt_SHORT_TEXT)
+            objForm.DataSources.UserDataSources.Add("U_APCMR", SAPbouiCOM.BoDataType.dt_SHORT_TEXT)
             objForm.DataSources.UserDataSources.Add("U_TTLAMT", SAPbouiCOM.BoDataType.dt_PRICE)
 
 
@@ -55,6 +57,18 @@ Public Class clsPostMultipleAPCreditMemos
             oEditText.ChooseFromListUID = "CFL_SPNM"
             oEditText.ChooseFromListAlias = "CardName"
             objForm.Items.Item("16").AffectsFormMode = False
+
+            oEditText = objForm.Items.Item("Item_1").Specific
+            oEditText.DataBind.SetBound(True, "", "U_APCMN")
+            oEditText.ChooseFromListUID = "CFL_2"
+            oEditText.ChooseFromListAlias = "DocNum"
+            objForm.Items.Item("Item_1").AffectsFormMode = False
+
+            oEditText = objForm.Items.Item("Item_4").Specific
+            oEditText.DataBind.SetBound(True, "", "U_APCMR")
+            oEditText.ChooseFromListUID = "CFL_3"
+            oEditText.ChooseFromListAlias = "NumAtCard"
+            objForm.Items.Item("Item_4").AffectsFormMode = False
 
             objComboBox = objForm.Items.Item("11").Specific
             objComboBox.DataBind.SetBound(True, "", "U_BRANCH")
@@ -223,7 +237,14 @@ Public Class clsPostMultipleAPCreditMemos
                 Case SAPbouiCOM.BoEventTypes.et_ITEM_PRESSED
                     objForm = objMain.objApplication.Forms.Item(FormUID)
                     If pVal.ItemUID = "8" And pVal.BeforeAction = False Then
-                        If objForm.Items.Item("5").Specific.Value = "" Then
+                        Dim sAPDoc As String = objForm.DataSources.UserDataSources.Item("U_APCMN").ValueEx.Trim()
+                        Dim sAPREF As String = objForm.DataSources.UserDataSources.Item("U_APCMR").ValueEx.Trim()
+                        If sAPDoc <> "" Then
+                            Me.LoadGridBasedOnAPDocEntry(objForm.UniqueID, "Y")
+
+                        ElseIf sAPREF <> "" Then
+                            Me.LoadGridBasedOnAPRefEntry(objForm.UniqueID, "Y")
+                        ElseIf objForm.Items.Item("5").Specific.Value = "" Then
                             objMain.objApplication.StatusBar.SetText("Please Enter From Date", SAPbouiCOM.BoMessageTime.bmt_Short, SAPbouiCOM.BoStatusBarMessageType.smt_Error)
                         ElseIf objForm.Items.Item("7").Specific.Value = "" Then
                             objMain.objApplication.StatusBar.SetText("Please Enter To Date", SAPbouiCOM.BoMessageTime.bmt_Short, SAPbouiCOM.BoStatusBarMessageType.smt_Error)
@@ -269,6 +290,14 @@ Public Class clsPostMultipleAPCreditMemos
                             objForm.DataSources.UserDataSources.Item("U_SUPCD").Value = oDT.GetValue("CardCode", 0)
                             objForm.DataSources.UserDataSources.Item("U_SUPNM").Value = oDT.GetValue("CardName", 0)
                         End If
+
+                        If (oCFL.UniqueID = "CFL_2") Then
+                            objForm.DataSources.UserDataSources.Item("U_APCMN").ValueEx = oDT.GetValue("DocNum", 0).ToString()
+                        End If
+
+                        If (oCFL.UniqueID = "CFL_3") Then
+                            objForm.DataSources.UserDataSources.Item("U_APCMR").ValueEx = oDT.GetValue("NumAtCard", 0).ToString()
+                        End If
                     End If
             End Select
         Catch ex As Exception
@@ -276,6 +305,288 @@ Public Class clsPostMultipleAPCreditMemos
         End Try
     End Sub
 
+    Sub LoadGridBasedOnAPDocEntry(ByVal FormUID As String, ByVal Value As String)
+        Try
+            objForm = objMain.objApplication.Forms.Item(FormUID)
+            'objMain.objApplication.StatusBar.SetText("Loading initiated...please wait a while...", SAPbouiCOM.BoMessageTime.bmt_Long, SAPbouiCOM.BoStatusBarMessageType.smt_Success)
+            objForm.Freeze(True)
+
+            objForm.Items.Item("8").SetAutoManagedAttribute(SAPbouiCOM.BoAutoManagedAttr.ama_Editable, -1, SAPbouiCOM.BoModeVisualBehavior.mvb_False)
+            oGrid = objForm.Items.Item("9").Specific
+            ' oGrid.DataTable = oDt
+
+            'Try
+            '    oGrid.DataTable.Clear()
+            'Catch ex As Exception
+            'End Try
+            If oGrid.DataTable Is Nothing Then
+                oDt = objForm.DataSources.DataTables.Add("DT1")
+            Else
+                oDt = objForm.DataSources.DataTables.Item("DT1")
+            End If
+            oGrid.DataTable = oDt
+
+            Try
+                'Dim whiteOle As Integer = ColorTranslator.ToOle(Color.White)
+                Dim blackOle As Integer = ColorTranslator.ToOle(Color.Black)
+                Dim whiteOle As Integer = ColorTranslator.ToOle(Color.FromArgb(231, 236, 240))
+
+                For rowIndex As Integer = 0 To oGrid.DataTable.Rows.Count - 1
+
+                    oGrid.CommonSetting.SetRowBackColor(rowIndex + 1, whiteOle)
+                    oGrid.CommonSetting.SetRowFontColor(rowIndex + 1, blackOle)
+                Next
+
+                oGrid.DataTable.Clear()
+            Catch ex As Exception
+            End Try
+
+
+
+
+            Dim Query As String = " Select '" & Value & "' as ""Check"" , T0.""DocEntry"" As ""GoodsReturnEntry"" , ""DocNum"" As ""GoodsReturnNo"" , T0.""DocDate"" , T0.""CardCode"" As ""Supplier Code"" , T0.""CardName"" As ""Supplier Name"" , " &
+                                  " ""DocTotal"", ""DiscSum"" , ""NumAtCard"" As ""SupplierRefNo."" ,  '          ' As ""APCreditMemo"" " &
+                                  " , cast('' AS NVARCHAR(5000)) As ""Status""   " &
+                                  " From ORPD T0 Inner Join RPD1 T1 On T1.""DocEntry""=T0.""DocEntry"" Where ""DocStatus""= 'O' And ""DocType""='I' And ""LineStatus"" = 'O' And T0.""CANCELED"" = 'N'  " &
+                                  ""
+
+            'If GRPO is selected
+            If objForm.DataSources.UserDataSources.Item("U_APCMN").ValueEx.Trim() <> "" Then
+
+                Query &= " And T0.""DocNum"" = " & objForm.DataSources.UserDataSources.Item("U_APCMN").ValueEx.Trim()
+
+            ElseIf objForm.DataSources.UserDataSources.Item("U_APCMR").ValueEx.Trim() <> "" Then
+
+                Query &= " And T0.""NumAtCard"" = " & objForm.DataSources.UserDataSources.Item("U_APCMR").ValueEx.Trim()
+
+            Else
+
+                Query &= " And T0.""DocDate"" Between '" & objForm.Items.Item("5").Specific.Value &
+             "' And '" & objForm.Items.Item("7").Specific.Value & "' "
+
+                Query &= " And T0.""BPLId"" = '" & objForm.Items.Item("11").Specific.Value & "' "
+
+            End If
+
+            If objForm.DataSources.UserDataSources.Item("U_SUPCD").ValueEx.Trim() <> "" Then
+                Query &= " And T0.""CardCode"" = '" & objForm.DataSources.UserDataSources.Item("U_SUPCD").ValueEx.Trim() & "' "
+            End If
+
+            Query &= " Group By T0.""DocEntry"", ""DocNum"", T0.""DocDate"", T0.""CardCode"", T0.""CardName"", ""DocTotal"", ""DiscSum"", ""NumAtCard"" "
+            Query &= " Order By T0.""CardName"" ASC, T0.""DocNum"" ASC "
+
+            oGrid.DataTable.ExecuteQuery(Query)
+
+
+            If oGrid.Rows.Count = 0 Then
+                objMain.objApplication.MessageBox("No records found")
+                Exit Sub
+            End If
+            oGrid.Columns.Item("Check").Type = SAPbouiCOM.BoGridColumnType.gct_CheckBox
+            oGrid.Columns.Item("GoodsReturnEntry").Editable = False
+            oGrid.Columns.Item("GoodsReturnNo").Editable = False
+            oGrid.Columns.Item("DocDate").Editable = False
+            oGrid.Columns.Item("Supplier Code").Editable = False
+            oGrid.Columns.Item("Supplier Name").Editable = False
+            oGrid.Columns.Item("DocTotal").Editable = False
+            oGrid.Columns.Item("DiscSum").Editable = False
+            oGrid.Columns.Item("APCreditMemo").Editable = False
+            oGrid.Columns.Item("SupplierRefNo.").Editable = False
+            oGrid.Columns.Item("Status").Editable = False
+
+            Dim oEditTextCol As SAPbouiCOM.EditTextColumn = oGrid.Columns.Item("GoodsReturnEntry")
+            oEditTextCol.LinkedObjectType = 21
+
+            oEditTextCol = oGrid.Columns.Item("APCreditMemo")
+            oEditTextCol.LinkedObjectType = 19
+
+            Dim oEditTextCol1 As SAPbouiCOM.EditTextColumn = oGrid.Columns.Item("Supplier Code")
+            oEditTextCol1.LinkedObjectType = 2
+
+            oGrid.AutoResizeColumns()
+            Dim c As Integer = oGrid.Rows.Count
+            objForm.Items.Item("8").SetAutoManagedAttribute(SAPbouiCOM.BoAutoManagedAttr.ama_Editable, -1, SAPbouiCOM.BoModeVisualBehavior.mvb_True)
+            If oGrid.Rows.Count <> 0 Then
+
+                For rowIndex As Integer = 0 To oGrid.DataTable.Rows.Count - 1
+                    If oGrid.DataTable.GetValue("GoodsReturnEntry", rowIndex) IsNot Nothing Then
+
+
+                        Dim lightYellowOle As Integer = ColorTranslator.ToOle(Color.FromArgb(255, 255, 224)) ' LightYellow
+                        lightYellowOle = ColorTranslator.ToOle(Color.YellowGreen)
+                        Dim blackOle As Integer = ColorTranslator.ToOle(Color.Black)
+                        Dim whiteOle As Integer = ColorTranslator.ToOle(Color.FromArgb(231, 236, 240))
+
+
+                        Dim YELLOW As Integer = ColorTranslator.ToOle(Color.Yellow)
+                        Dim BLUE As Integer = ColorTranslator.ToOle(Color.Blue)
+                        Dim isChecked As String = (oGrid.DataTable.GetValue("Check", rowIndex))
+
+                        If Value = "Y" Then
+                            oGrid.CommonSetting.SetRowBackColor(rowIndex + 1, lightYellowOle)
+                            oGrid.CommonSetting.SetRowFontColor(rowIndex + 1, BLUE)
+                        ElseIf Value = "N" Then
+
+                            oGrid.CommonSetting.SetRowBackColor(rowIndex + 1, whiteOle)
+                            oGrid.CommonSetting.SetRowFontColor(rowIndex + 1, blackOle)
+                        Else
+                            oGrid.CommonSetting.SetRowBackColor(rowIndex + 1, whiteOle)
+                            oGrid.CommonSetting.SetRowFontColor(rowIndex + 1, blackOle)
+                        End If
+                    End If
+
+                Next
+            End If
+
+            Me.TotalAmount(objForm.UniqueID)
+            objForm.Freeze(False)
+        Catch ex As Exception
+            objForm.Freeze(False)
+            objForm.Items.Item("8").SetAutoManagedAttribute(SAPbouiCOM.BoAutoManagedAttr.ama_Editable, -1, SAPbouiCOM.BoModeVisualBehavior.mvb_True)
+            objMain.objApplication.StatusBar.SetText(ex.Message)
+        End Try
+    End Sub
+
+    Sub LoadGridBasedOnAPRefEntry(ByVal FormUID As String, ByVal Value As String)
+        Try
+            objForm = objMain.objApplication.Forms.Item(FormUID)
+            'objMain.objApplication.StatusBar.SetText("Loading initiated...please wait a while...", SAPbouiCOM.BoMessageTime.bmt_Long, SAPbouiCOM.BoStatusBarMessageType.smt_Success)
+            objForm.Freeze(True)
+
+            objForm.Items.Item("8").SetAutoManagedAttribute(SAPbouiCOM.BoAutoManagedAttr.ama_Editable, -1, SAPbouiCOM.BoModeVisualBehavior.mvb_False)
+            oGrid = objForm.Items.Item("9").Specific
+            ' oGrid.DataTable = oDt
+
+            'Try
+            '    oGrid.DataTable.Clear()
+            'Catch ex As Exception
+            'End Try
+            If oGrid.DataTable Is Nothing Then
+                oDt = objForm.DataSources.DataTables.Add("DT1")
+            Else
+                oDt = objForm.DataSources.DataTables.Item("DT1")
+            End If
+            oGrid.DataTable = oDt
+
+            Try
+                'Dim whiteOle As Integer = ColorTranslator.ToOle(Color.White)
+                Dim blackOle As Integer = ColorTranslator.ToOle(Color.Black)
+                Dim whiteOle As Integer = ColorTranslator.ToOle(Color.FromArgb(231, 236, 240))
+
+                For rowIndex As Integer = 0 To oGrid.DataTable.Rows.Count - 1
+
+                    oGrid.CommonSetting.SetRowBackColor(rowIndex + 1, whiteOle)
+                    oGrid.CommonSetting.SetRowFontColor(rowIndex + 1, blackOle)
+                Next
+
+                oGrid.DataTable.Clear()
+            Catch ex As Exception
+            End Try
+
+
+            Dim Query As String = " Select '" & Value & "' as ""Check"" , T0.""DocEntry"" As ""GoodsReturnEntry"" , ""DocNum"" As ""GoodsReturnNo"" , T0.""DocDate"" , T0.""CardCode"" As ""Supplier Code"" , T0.""CardName"" As ""Supplier Name"" , " &
+                                  " ""DocTotal"", ""DiscSum"" , ""NumAtCard"" As ""SupplierRefNo."" ,  '          ' As ""APCreditMemo"" " &
+                                  " , cast('' AS NVARCHAR(5000)) As ""Status""   " &
+                                  " From ORPD T0 Inner Join RPD1 T1 On T1.""DocEntry""=T0.""DocEntry"" Where ""DocStatus""= 'O' And ""DocType""='I' And ""LineStatus"" = 'O' And T0.""CANCELED"" = 'N'  " &
+                                  " "
+
+
+            'If GRPO is selected
+            If objForm.DataSources.UserDataSources.Item("U_APCMN").ValueEx.Trim() <> "" Then
+
+                Query &= " And T0.""DocNum"" = " & objForm.DataSources.UserDataSources.Item("U_APCMN").ValueEx.Trim()
+
+            ElseIf objForm.DataSources.UserDataSources.Item("U_APCMR").ValueEx.Trim() <> "" Then
+
+                Query &= " And T0.""NumAtCard"" = '" & objForm.DataSources.UserDataSources.Item("U_APCMR").ValueEx.Trim() & "' "
+
+            Else
+
+                Query &= " And T0.""DocDate"" Between '" & objForm.Items.Item("5").Specific.Value &
+             "' And '" & objForm.Items.Item("7").Specific.Value & "' "
+
+                Query &= " And T0.""BPLId"" = '" & objForm.Items.Item("11").Specific.Value & "' "
+
+            End If
+
+            If objForm.DataSources.UserDataSources.Item("U_SUPCD").ValueEx.Trim() <> "" Then
+                Query &= " And T0.""CardCode"" = '" & objForm.DataSources.UserDataSources.Item("U_SUPCD").ValueEx.Trim() & "' "
+            End If
+
+            Query &= " Group By T0.""DocEntry"", ""DocNum"", T0.""DocDate"", T0.""CardCode"", T0.""CardName"", ""DocTotal"", ""DiscSum"", ""NumAtCard"" "
+            Query &= " Order By T0.""CardName"" ASC, T0.""DocNum"" ASC "
+
+            oGrid.DataTable.ExecuteQuery(Query)
+
+
+            If oGrid.Rows.Count = 0 Then
+                objMain.objApplication.MessageBox("No records found")
+                Exit Sub
+            End If
+            oGrid.Columns.Item("Check").Type = SAPbouiCOM.BoGridColumnType.gct_CheckBox
+            oGrid.Columns.Item("GoodsReturnEntry").Editable = False
+            oGrid.Columns.Item("GoodsReturnNo").Editable = False
+            oGrid.Columns.Item("DocDate").Editable = False
+            oGrid.Columns.Item("Supplier Code").Editable = False
+            oGrid.Columns.Item("Supplier Name").Editable = False
+            oGrid.Columns.Item("DocTotal").Editable = False
+            oGrid.Columns.Item("DiscSum").Editable = False
+            oGrid.Columns.Item("APCreditMemo").Editable = False
+            oGrid.Columns.Item("SupplierRefNo.").Editable = False
+            oGrid.Columns.Item("Status").Editable = False
+
+            Dim oEditTextCol As SAPbouiCOM.EditTextColumn = oGrid.Columns.Item("GoodsReturnEntry")
+            oEditTextCol.LinkedObjectType = 21
+
+            oEditTextCol = oGrid.Columns.Item("APCreditMemo")
+            oEditTextCol.LinkedObjectType = 19
+
+            Dim oEditTextCol1 As SAPbouiCOM.EditTextColumn = oGrid.Columns.Item("Supplier Code")
+            oEditTextCol1.LinkedObjectType = 2
+
+            oGrid.AutoResizeColumns()
+            Dim c As Integer = oGrid.Rows.Count
+            objForm.Items.Item("8").SetAutoManagedAttribute(SAPbouiCOM.BoAutoManagedAttr.ama_Editable, -1, SAPbouiCOM.BoModeVisualBehavior.mvb_True)
+            If oGrid.Rows.Count <> 0 Then
+
+                For rowIndex As Integer = 0 To oGrid.DataTable.Rows.Count - 1
+                    If oGrid.DataTable.GetValue("GoodsReturnEntry", rowIndex) IsNot Nothing Then
+
+
+                        Dim lightYellowOle As Integer = ColorTranslator.ToOle(Color.FromArgb(255, 255, 224)) ' LightYellow
+                        lightYellowOle = ColorTranslator.ToOle(Color.YellowGreen)
+                        Dim blackOle As Integer = ColorTranslator.ToOle(Color.Black)
+                        Dim whiteOle As Integer = ColorTranslator.ToOle(Color.FromArgb(231, 236, 240))
+
+
+                        Dim YELLOW As Integer = ColorTranslator.ToOle(Color.Yellow)
+                        Dim BLUE As Integer = ColorTranslator.ToOle(Color.Blue)
+                        Dim isChecked As String = (oGrid.DataTable.GetValue("Check", rowIndex))
+
+                        If Value = "Y" Then
+                            oGrid.CommonSetting.SetRowBackColor(rowIndex + 1, lightYellowOle)
+                            oGrid.CommonSetting.SetRowFontColor(rowIndex + 1, BLUE)
+                        ElseIf Value = "N" Then
+
+                            oGrid.CommonSetting.SetRowBackColor(rowIndex + 1, whiteOle)
+                            oGrid.CommonSetting.SetRowFontColor(rowIndex + 1, blackOle)
+                        Else
+                            oGrid.CommonSetting.SetRowBackColor(rowIndex + 1, whiteOle)
+                            oGrid.CommonSetting.SetRowFontColor(rowIndex + 1, blackOle)
+                        End If
+                    End If
+
+                Next
+            End If
+
+            Me.TotalAmount(objForm.UniqueID)
+            objForm.Freeze(False)
+        Catch ex As Exception
+            objForm.Freeze(False)
+            objForm.Items.Item("8").SetAutoManagedAttribute(SAPbouiCOM.BoAutoManagedAttr.ama_Editable, -1, SAPbouiCOM.BoModeVisualBehavior.mvb_True)
+            objMain.objApplication.StatusBar.SetText(ex.Message)
+        End Try
+    End Sub
     Sub LoadGrid(ByVal FormUID As String, ByVal Value As String)
         Try
             objForm = objMain.objApplication.Forms.Item(FormUID)
@@ -400,7 +711,7 @@ Public Class clsPostMultipleAPCreditMemos
 
                     oPurchaseCreditNotes = objMain.objCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oPurchaseCreditNotes)
 
-                    Dim GetGoodsReturnBaseDates As String = "Select ""DocNum"" , ""DocDate"" , ""DocDueDate"" , ""TaxDate"" , ""Rounding"" , ""RoundDif"",""BPLId""  From ""ORPD"" Where ""DocEntry"" = '" & oGrid.DataTable.GetValue("GoodsReturnEntry", i) & "'  "
+                    Dim GetGoodsReturnBaseDates As String = "Select ""DocNum"" , ""DocDate"" , ""DocDueDate"" , ""TaxDate"" , ""Rounding"" , ""RoundDif"",""BPLId"",""NumAtCard""  From ""ORPD"" Where ""DocEntry"" = '" & oGrid.DataTable.GetValue("GoodsReturnEntry", i) & "'  "
                     Dim oRsGetGoodsReturnBaseDates As SAPbobsCOM.Recordset = objMain.objCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
                     oRsGetGoodsReturnBaseDates.DoQuery(GetGoodsReturnBaseDates)
 
@@ -424,7 +735,13 @@ Public Class clsPostMultipleAPCreditMemos
                                 oPurchaseCreditNotes.DocDueDate = oRsGetGoodsReturnBaseDates.Fields.Item("DocDueDate").Value
                                 oPurchaseCreditNotes.TaxDate = oRsGetGoodsReturnBaseDates.Fields.Item("TaxDate").Value
                                 oPurchaseCreditNotes.BPL_IDAssignedToInvoice = oRsGetGoodsReturnBaseDates.Fields.Item("BPLId").Value
+                                Dim ExistingNumAtCard As String = oRsGetGoodsReturnBaseDates.Fields.Item("NumAtCard").Value.ToString().Trim()
 
+                                Dim PurchaseReturnRef As String = "Based on Purchase Return - " &
+    oRsGetGoodsReturnBaseDates.Fields.Item("DocNum").Value.ToString()
+
+                                oPurchaseCreditNotes.NumAtCard =
+    ExistingNumAtCard & ", " & PurchaseReturnRef
                                 If oRsGetGoodsReturnBaseDates.Fields.Item("Rounding").Value = "Y" Then
                                     oPurchaseCreditNotes.Rounding = SAPbobsCOM.BoYesNoEnum.tYES
                                     oPurchaseCreditNotes.RoundingDiffAmount = CDbl(oRsGetGoodsReturnBaseDates.Fields.Item("RoundDif").Value)

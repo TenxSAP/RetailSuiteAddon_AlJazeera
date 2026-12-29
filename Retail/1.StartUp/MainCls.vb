@@ -211,6 +211,10 @@ Public Class MainCls
     Public objItemMasterUploadPreview As clsItemMasterUploadPreview
     Public objPACPPriceChange As clsPACPPriceChange
     Public objSalesBlanketAgreementMaster As ClsSalesBlanketAgreementMaster
+    Public objCompanyDocuments As CompanyDocuments
+    Public objDocMaster As DocMaster
+
+
 
 
     'Public objAddonLog As ClsAddonLog
@@ -419,6 +423,8 @@ Public Class MainCls
         objItemMasterUploadPreview = New clsItemMasterUploadPreview
         objPACPPriceChange = New clsPACPPriceChange
         objSalesBlanketAgreementMaster = New ClsSalesBlanketAgreementMaster
+        objCompanyDocuments = New CompanyDocuments
+        objDocMaster = New DocMaster
         ' Enabling print layout icon
         'price change Requesy form
         Try
@@ -1658,6 +1664,10 @@ Public Class MainCls
                     objMultiplestr.ItemEvent(FormUID, pVal, BubbleEvent)
                 Case "W_Master"
                     objwarehouse.ItemEvent(FormUID, pVal, BubbleEvent)
+                Case "SBO_DOCS"
+                    objCompanyDocuments.ItemEvent(FormUID, pVal, BubbleEvent)
+                Case "SBO_DOC"
+                    objDocMaster.ItemEvent(FormUID, pVal, BubbleEvent)
                 Case "ADDON"
                     'objAddonLog.ItemEvent(FormUID, pVal, BubbleEvent)
             End Select
@@ -2107,7 +2117,10 @@ Public Class MainCls
                     objItemMasterUploadPreview.MenuEvent(pVal, BubbleEvent)
                 Case "SBAMASTER"
                     objSalesBlanketAgreementMaster.MenuEvent(pVal, BubbleEvent)
-
+                Case "SBO_DOCS"
+                    objCompanyDocuments.MenuEvent(pVal, BubbleEvent)
+                Case "SBO_DOC"
+                    objDocMaster.MenuEvent(pVal, BubbleEvent)
                 Case "ME_REDCTN"
                     objPromocostReduction.MenuEvent(pVal, BubbleEvent)
                 Case "3073"
@@ -2289,6 +2302,8 @@ Public Class MainCls
                         ObjPriceChangeRequest.MenuEvent(pVal, BubbleEvent)
                     ElseIf objform.TypeEx = "Branch" Then
                         ObjBranchMaster.MenuEvent(pVal, BubbleEvent)
+                    ElseIf objform.TypeEx = "SBO_DOCS" Then
+                        objCompanyDocuments.MenuEvent(pVal, BubbleEvent)
                     End If
 
                 Case "1282"
@@ -2371,6 +2386,8 @@ Public Class MainCls
                         objMultiplestr.MenuEvent(pVal, BubbleEvent)
                     ElseIf objform.TypeEx = "1250000100" Then
                         objRentalAgreement.MenuEvent(pVal, BubbleEvent)
+                    ElseIf objform.TypeEx = "SBO_DOCS" Then
+                        objCompanyDocuments.MenuEvent(pVal, BubbleEvent)
                     End If
 
                 Case "1283"
@@ -2478,6 +2495,10 @@ Public Class MainCls
                         objBrandMaster.MenuEvent(pVal, BubbleEvent)
                     ElseIf objform.TypeEx = "ME_STR_Form" Then
                         objStockTransferRequest.MenuEvent(pVal, BubbleEvent)
+                    ElseIf objform.TypeEx = "SBO_DOCS" Then
+                        objCompanyDocuments.MenuEvent(pVal, BubbleEvent)
+                    ElseIf objform.TypeEx = "SBO_DOC" Then
+                        objDocMaster.MenuEvent(pVal, BubbleEvent)
 
                     End If
                 Case "774"
@@ -2585,6 +2606,13 @@ Public Class MainCls
                         objRentalAgreement.MenuEvent(pVal, BubbleEvent)
                     End If
 
+                    If objform.TypeEx = "SBO_DOCS" Then
+                        objCompanyDocuments.MenuEvent(pVal, BubbleEvent)
+                    End If
+                    If objform.TypeEx = "SBO_DOC" Then
+                        objDocMaster.MenuEvent(pVal, BubbleEvent)
+                    End If
+
                 Case "Add Row"
                     Try
                         objform = objMain.objApplication.Forms.ActiveForm
@@ -2682,6 +2710,13 @@ Public Class MainCls
 
                     If objform.TypeEx = "1250000100" Then
                         objRentalAgreement.MenuEvent(pVal, BubbleEvent)
+                    End If
+
+                    If objform.TypeEx = "SBO_DOCS" Then
+                        objCompanyDocuments.MenuEvent(pVal, BubbleEvent)
+                    End If
+                    If objform.TypeEx = "SBO_DOC" Then
+                        objDocMaster.MenuEvent(pVal, BubbleEvent)
                     End If
 
                 Case "1284"
@@ -2866,7 +2901,10 @@ Public Class MainCls
 
                 Case "60091"
                     objARInvoice.FormDataEvent(BusinessObjectInfo, BubbleEvent)
-
+                Case "SBO_DOCS"
+                    objCompanyDocuments.FormDataEvent(BusinessObjectInfo, BubbleEvent)
+                Case "SBO_DOC"
+                    objDocMaster.FormDataEvent(BusinessObjectInfo, BubbleEvent)
 
 
             End Select
@@ -2976,7 +3014,10 @@ Public Class MainCls
             ObjPriceChangeRequest.RightClickEvent(eventInfo, BubbleEvent)
         ElseIf objForm.TypeEx = "1250000100" Then
             objRentalAgreement.RightClickEvent(eventInfo, BubbleEvent)
-
+        ElseIf objForm.TypeEx = "SBO_DOCS" Then
+            objCompanyDocuments.RightClickEvent(eventInfo, BubbleEvent)
+        ElseIf objForm.TypeEx = "SBO_DOC" Then
+            objDocMaster.RightClickEvent(eventInfo, BubbleEvent)
             'ElseIf objForm.TypeEx = "PCTMR" Then
             '    objPettyCashMaster.RightClickEvent(eventInfo, BubbleEvent)
             'ElseIf objForm.TypeEx = "SDPTR" Then

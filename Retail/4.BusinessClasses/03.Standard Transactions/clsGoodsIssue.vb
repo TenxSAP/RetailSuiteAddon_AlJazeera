@@ -8,8 +8,9 @@
     Dim TRANSFLAG As String = ""
     Dim oRsTRANSFLAG As SAPbobsCOM.Recordset
     Dim oItem As SAPbouiCOM.Item
+    Dim CostBtnFlag As Boolean = False
 
-    Dim oDBs_Head As SAPbouiCOM.DBDataSource
+    Dim oDBs_Head, oDBs_Details As SAPbouiCOM.DBDataSource
 #End Region
 
     Sub ItemEvent(ByVal FormUID As String, ByRef pVal As SAPbouiCOM.ItemEvent, ByRef BubbleEvent As Boolean)
@@ -18,6 +19,7 @@
                 Case SAPbouiCOM.BoEventTypes.et_FORM_LOAD
                     objForm = objMain.objApplication.Forms.Item(FormUID)
                     oDBs_Head = objForm.DataSources.DBDataSources.Item("OIGE")
+                    oDBs_Details = objForm.DataSources.DBDataSources.Item("IGE1")
                     objMatrix = objForm.Items.Item("13").Specific
 
                     If pVal.BeforeAction = False Then
@@ -36,6 +38,8 @@
 
                 Case SAPbouiCOM.BoEventTypes.et_ITEM_PRESSED
                     objForm = objMain.objApplication.Forms.Item(FormUID)
+                    oDBs_Head = objForm.DataSources.DBDataSources.Item("OIGE")
+                    oDBs_Details = objForm.DataSources.DBDataSources.Item("IGE1")
                     objMatrix = objForm.Items.Item("13").Specific
 
 
@@ -137,6 +141,103 @@ GotoLst:                    objMain.objExpiry.CreateFormNew(objForm.UniqueID, "O
                             Exit Sub
                         End If
                     End If
+
+                    If pVal.ItemUID = "Btn_UpdCst" And pVal.BeforeAction = False And pVal.FormMode = SAPbouiCOM.BoFormMode.fm_ADD_MODE Then
+                        Try
+                            objForm = objMain.objApplication.Forms.Item(FormUID)
+                            objForm = objMain.objApplication.Forms.GetForm("720", objMain.objApplication.Forms.ActiveForm.TypeCount)
+                            oDBs_Head = objForm.DataSources.DBDataSources.Item("OIGE")
+                            oDBs_Details = objForm.DataSources.DBDataSources.Item("IGE1")
+
+                            Dim objMatrix As SAPbouiCOM.Matrix = objForm.Items.Item("13").Specific
+                            Dim TotalCost As Decimal = 0
+
+                            For j As Integer = 1 To objMatrix.VisualRowCount
+                                Dim ItemCode As String = objMatrix.Columns.Item("1").Cells.Item(j).Specific.Value.ToString().Trim()
+                                Dim WhsCode As String = objMatrix.Columns.Item("15").Cells.Item(j).Specific.Value.ToString().Trim()
+
+                                If ItemCode <> "" AndAlso WhsCode <> "" Then
+                                    GetInTransitWhs = "SELECT ""AvgPrice"" AS ""StockPrice"" FROM OITW " &
+                                                      "WHERE ""ItemCode"" = '" & ItemCode & "' " &
+                                                      "AND ""WhsCode"" = '" & WhsCode & "'"
+
+                                    oRsGetInTransitWhs = objMain.objCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+                                    oRsGetInTransitWhs.DoQuery(GetInTransitWhs)
+
+                                    If Not oRsGetInTransitWhs.EoF Then
+                                        'Dim StockPrice As Decimal = Math.Round(Convert.ToDecimal(oRsGetInTransitWhs.Fields.Item("StockPrice").Value), 6)
+                                        'objMatrix.Columns.Item("U_ITMCST").Cells.Item(j).Specific.Value = StockPrice.ToString("0.000000")
+                                        'TotalCost += StockPrice
+
+                                        ''Dim StockPrice As Decimal = Math.Round(Convert.ToDecimal(oRsGetInTransitWhs.Fields.Item("StockPrice").Value), 6)
+                                        ''Dim Quantity As Decimal = Convert.ToDecimal(objMatrix.Columns.Item("9").Cells.Item(j).Specific.Value)
+
+                                        ''objMatrix.Columns.Item("U_ITMCST").Cells.Item(j).Specific.Value = StockPrice.ToString("0.000000")
+                                        ''objMatrix.Columns.Item("U_Total").Cells.Item(j).Specific.Value = (StockPrice * Quantity).ToString("0.000000")
+                                        ''TotalCost += StockPrice * Quantity
+
+                                        Dim StockPrice As Decimal = Math.Round(
+    Convert.ToDecimal(oRsGetInTransitWhs.Fields.Item("StockPrice").Value), 6)
+
+                                        Dim Quantity As Decimal =
+    Convert.ToDecimal(objMatrix.Columns.Item("9").Cells.Item(j).Specific.Value)
+
+
+
+                                        Dim UOMCode As String = objMatrix.Columns.Item("1470001034").Cells.Item(j).Specific.Value.ToString().Trim()
+
+                                        Dim UOMQuery As String =
+    "SELECT G.""BaseQty"" / NULLIF(G.""AltQty"", 0) AS ""ConversionFactor"" " &
+    "FROM OITM I " &
+    "INNER JOIN UGP1 G ON I.""UgpEntry"" = G.""UgpEntry"" " &
+    "INNER JOIN OUOM U ON U.""UomEntry"" = G.""UomEntry"" " &
+    "WHERE I.""ItemCode"" = '" & ItemCode & "' " &
+    "AND U.""UomCode"" = '" & UOMCode & "'"
+
+
+
+                                        Dim oRsUOM As SAPbobsCOM.Recordset =
+    objMain.objCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+
+                                        oRsUOM.DoQuery(UOMQuery)
+
+                                        Dim ConversionFactor As Decimal = 1
+
+                                        If Not oRsUOM.EoF Then
+                                            ConversionFactor =
+        Convert.ToDecimal(oRsUOM.Fields.Item("ConversionFactor").Value)
+                                        End If
+
+                                        Dim ConvertedCost As Decimal =
+    Math.Round(StockPrice * ConversionFactor, 6)
+
+                                        Dim LineTotal As Decimal =
+    Math.Round(ConvertedCost * Quantity, 6)
+
+                                        objMatrix.Columns.Item("U_ITMCST").Cells.Item(j).Specific.Value =
+    ConvertedCost.ToString("0.000000")
+
+                                        objMatrix.Columns.Item("U_Total").Cells.Item(j).Specific.Value =
+    LineTotal.ToString("0.000000")
+
+                                        TotalCost += LineTotal
+
+                                    End If
+                                End If
+                            Next
+
+                            objForm.Items.Item("txtTotal").Specific.Value = TotalCost.ToString("0.000000")
+
+                            CostBtnFlag = True
+
+                        Catch ex As Exception
+                            objMain.objApplication.StatusBar.SetText("Error updating cost: " & ex.Message,
+                                SAPbouiCOM.BoMessageTime.bmt_Short,
+                                SAPbouiCOM.BoStatusBarMessageType.smt_Error)
+                        End Try
+                    End If
+
+
                 Case SAPbouiCOM.BoEventTypes.et_COMBO_SELECT
                     If pVal.ItemUID = "2310000078" And pVal.BeforeAction = False Then
                         'Dim DocNum As String = objForm.Items.Item("DocNum").Specific.Value
@@ -257,6 +358,10 @@ GotoLst:                    objMain.objExpiry.CreateFormNew(objForm.UniqueID, "O
             fld.Pane = "46"
 
 
+            objMain.objUtilities.AddButton(objForm.UniqueID, "Btn_UpdCst", objForm.Items.Item("2").Top,
+                                      objForm.Items.Item("btn_ED").Width + objForm.Items.Item("btn_ED").Left + 5, "100", objForm.Items.Item("2").Height, "2", "Update Cost", objForm.Items.Item("2").FromPane, objForm.Items.Item("2").ToPane)
+
+
             objMain.objUtilities.AddLabel(objForm.UniqueID, "PDTUsr", objForm.Items.Item("20").Top + 100, objForm.Items.Item("20").Left + 5, objForm.Items.Item("20").Width, "PDT User", "84", objForm.Items.Item("20").Height, 46, 46)
             objMain.objUtilities.AddEditBox(objForm.UniqueID, "PDTUSER", objForm.Items.Item("PDTUsr").Top, objForm.Items.Item("PDTUsr").Left + 120, objForm.Items.Item("PDTUsr").Width + 5, "OIGE", "U_PDTUSER", "PDTUsr", objForm.Items.Item("PDTUsr").Height, 46, 46)
 
@@ -272,19 +377,32 @@ GotoLst:                    objMain.objExpiry.CreateFormNew(objForm.UniqueID, "O
             objMain.objUtilities.AddLabel(objForm.UniqueID, "SRE", objForm.Items.Item("20").Top + 180, objForm.Items.Item("20").Left + 5, objForm.Items.Item("20").Width + 13, "Stock Request Entry", "PDTUSER", objForm.Items.Item("20").Height, 46, 46)
             objMain.objUtilities.AddEditBox(objForm.UniqueID, "INVTRREN", objForm.Items.Item("SRE").Top, objForm.Items.Item("SRE").Left + 120, objForm.Items.Item("PDTUsr").Width + 5, "OIGE", "U_INVTRREN", "SRE", objForm.Items.Item("SRE").Height, 46, 46)
 
+            'objMain.objUtilities.AddLabel(objForm.UniqueID, "lblTotal", objForm.Items.Item("84").Top + objForm.Items.Item("84").Height + 5, objForm.Items.Item("84").Left, 120, "Total", "PDTUSER", objForm.Items.Item("84").Height, objForm.Items.Item("84").FromPane, objForm.Items.Item("84").ToPane)
+            'objMain.objUtilities.AddEditBox(objForm.UniqueID, "txtTotal", objForm.Items.Item("lblTotal").Top, objForm.Items.Item("lblTotal").Left + 120, 180, "OIGE", "U_TOTAL", "lblTotal", objForm.Items.Item("lblTotal").Height, objForm.Items.Item("84").FromPane, objForm.Items.Item("84").ToPane)
+            objMain.objUtilities.AddLabel(objForm.UniqueID, "lblTotal", objForm.Items.Item("84").Top + objForm.Items.Item("84").Height + 5, objForm.Items.Item("84").Left - 130, 120, "Total", "PDTUSER", objForm.Items.Item("84").Height, objForm.Items.Item("84").FromPane, objForm.Items.Item("84").ToPane)
+            objMain.objUtilities.AddEditBox(objForm.UniqueID, "txtTotal", objForm.Items.Item("lblTotal").Top, objForm.Items.Item("lblTotal").Left + 125, 150, "OIGE", "U_TOTAL", "lblTotal", objForm.Items.Item("lblTotal").Height, objForm.Items.Item("84").FromPane, objForm.Items.Item("84").ToPane)
 
             '---Madhu To Warehouse Name and To Branch two fields
-            objMain.objUtilities.AddLabel(objForm.UniqueID, "lbTAmt", objForm.Items.Item("1000001").Top + 22,
-           objForm.Items.Item("1000001").Left, objForm.Items.Item("1000001").Width + 10, "To Warehouse Name", "&To Warehouse Name", 0, 0, objForm.Items.Item("1000001").Height)
 
-            objMain.objUtilities.AddEditBox(objForm.UniqueID, "txtTAmt", objForm.Items.Item("U_GIT").Top + 20, objForm.Items.Item("U_GIT").Left + 2, 140,
-            "OIGE", "U_TOWN", "U_GIT", objForm.Items.Item("U_GIT").Height, objForm.Items.Item("U_GIT").FromPane, objForm.Items.Item("U_GIT").ToPane)
+            objMain.objUtilities.AddLabel(objForm.UniqueID, "lbTAmt", objForm.Items.Item("11").Top, objForm.Items.Item("11").Left + 970, 120, "To Warehouse Name", "&To Warehouse Name", 0, 0, objForm.Items.Item("11").Height)
 
-            objMain.objUtilities.AddLabel(objForm.UniqueID, "lbTBranch", objForm.Items.Item("1000001").Top + 38, objForm.Items.Item("1000001").Left,
-                objForm.Items.Item("1000001").Width + 10, "To Branch", "&To Branch", 0, 0, objForm.Items.Item("1000001").Height)
+            objMain.objUtilities.AddEditBox(objForm.UniqueID, "txtTAmt", objForm.Items.Item("11").Top, objForm.Items.Item("11").Left + 1090, 140, "OIGE", "U_TOWN", "lbTAmt", objForm.Items.Item("11").Height, objForm.Items.Item("11").FromPane, objForm.Items.Item("11").ToPane)
 
-            objMain.objUtilities.AddEditBox(objForm.UniqueID, "txtTBrn", objForm.Items.Item("U_GIT").Top + 37, objForm.Items.Item("U_GIT").Left + 2,
-            140, "OIGE", "U_TOBNCH", "U_GIT", objForm.Items.Item("U_GIT").Height, objForm.Items.Item("U_GIT").FromPane, objForm.Items.Item("U_GIT").ToPane)
+            objMain.objUtilities.AddLabel(objForm.UniqueID, "lbTBranch", objForm.Items.Item("11").Top + 38, objForm.Items.Item("lbTAmt").Left, 120, "To Branch", "&To Branch", 0, 0, objForm.Items.Item("11").Height)
+
+            objMain.objUtilities.AddEditBox(objForm.UniqueID, "txtTBrn", objForm.Items.Item("11").Top + 38, objForm.Items.Item("11").Left + 1090, 140, "OIGE", "U_TOBNCH", "lbTBranch", objForm.Items.Item("11").Height, objForm.Items.Item("11").FromPane, objForm.Items.Item("11").ToPane)
+
+            ' objMain.objUtilities.AddLabel(objForm.UniqueID, "lbTAmt", objForm.Items.Item("1000001").Top + 22,
+            'objForm.Items.Item("1000001").Left, objForm.Items.Item("1000001").Width + 10, "To Warehouse Name", "&To Warehouse Name", 0, 0, objForm.Items.Item("1000001").Height)
+
+            ' objMain.objUtilities.AddEditBox(objForm.UniqueID, "txtTAmt", objForm.Items.Item("U_GIT").Top + 20, objForm.Items.Item("U_GIT").Left + 2, 140,
+            ' "OIGE", "U_TOWN", "U_GIT", objForm.Items.Item("U_GIT").Height, objForm.Items.Item("U_GIT").FromPane, objForm.Items.Item("U_GIT").ToPane)
+
+            ' objMain.objUtilities.AddLabel(objForm.UniqueID, "lbTBranch", objForm.Items.Item("1000001").Top + 38, objForm.Items.Item("1000001").Left,
+            '     objForm.Items.Item("1000001").Width + 10, "To Branch", "&To Branch", 0, 0, objForm.Items.Item("1000001").Height)
+
+            ' objMain.objUtilities.AddEditBox(objForm.UniqueID, "txtTBrn", objForm.Items.Item("U_GIT").Top + 37, objForm.Items.Item("U_GIT").Left + 2,
+            ' 140, "OIGE", "U_TOBNCH", "U_GIT", objForm.Items.Item("U_GIT").Height, objForm.Items.Item("U_GIT").FromPane, objForm.Items.Item("U_GIT").ToPane)
 
             objForm.Items.Item("txtTAmt").SetAutoManagedAttribute(SAPbouiCOM.BoAutoManagedAttr.ama_Editable, -1, SAPbouiCOM.BoModeVisualBehavior.mvb_False)
             objForm.Items.Item("txtTAmt").SetAutoManagedAttribute(SAPbouiCOM.BoAutoManagedAttr.ama_Editable, 4, SAPbouiCOM.BoModeVisualBehavior.mvb_True)

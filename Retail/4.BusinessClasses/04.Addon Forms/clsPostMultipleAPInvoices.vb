@@ -27,6 +27,7 @@ Public Class clsPostMultipleAPInvoices
             objForm.DataSources.UserDataSources.Add("U_SUPNM", SAPbouiCOM.BoDataType.dt_SHORT_TEXT)
             objForm.DataSources.UserDataSources.Add("U_TTLAMT", SAPbouiCOM.BoDataType.dt_PRICE)
             objForm.DataSources.UserDataSources.Add("U_GRPO", SAPbouiCOM.BoDataType.dt_SHORT_TEXT)
+            objForm.DataSources.UserDataSources.Add("U_GRPORNO", SAPbouiCOM.BoDataType.dt_SHORT_TEXT)
 
             oEditText = objForm.Items.Item("19").Specific
             oEditText.DataBind.SetBound(True, "", "U_TTLAMT")
@@ -57,8 +58,15 @@ Public Class clsPostMultipleAPInvoices
             oEditText = objForm.Items.Item("Item_1").Specific
             oEditText.DataBind.SetBound(True, "", "U_GRPO")
             oEditText.ChooseFromListUID = "CFL_GRPO"
-            oEditText.ChooseFromListAlias = "DocEntry"
+            oEditText.ChooseFromListAlias = "DocNum"
             objForm.Items.Item("Item_1").AffectsFormMode = False
+
+
+            oEditText = objForm.Items.Item("Item_3").Specific
+            oEditText.DataBind.SetBound(True, "", "U_GRPORNO")
+            oEditText.ChooseFromListUID = "CFL_GRPORNO"
+            oEditText.ChooseFromListAlias = "NumAtCard"
+            objForm.Items.Item("Item_3").AffectsFormMode = False
 
             objComboBox = objForm.Items.Item("11").Specific
             objComboBox.DataBind.SetBound(True, "", "U_BRANCH")
@@ -212,10 +220,13 @@ Public Class clsPostMultipleAPInvoices
 
                     If pVal.ItemUID = "8" AndAlso pVal.BeforeAction = False Then
                         Dim sGRPODoc As String = objForm.DataSources.UserDataSources.Item("U_GRPO").ValueEx.Trim()
+                        Dim sGRPOREF As String = objForm.DataSources.UserDataSources.Item("U_GRPORNO").ValueEx.Trim()
 
                         If sGRPODoc <> "" Then
                             Me.LoadGridBasedOnGRPODocEntry(objForm.UniqueID, "Y")
 
+                        ElseIf sGRPOREF <> "" Then
+                            Me.LoadGridBasedOnGRPORefEntry(objForm.UniqueID, "Y")
                         Else
 
                             If CType(objForm.Items.Item("5").Specific, SAPbouiCOM.EditText).Value.Trim() = "" Then
@@ -276,7 +287,11 @@ Public Class clsPostMultipleAPInvoices
                         End If
 
                         If (oCFL.UniqueID = "CFL_GRPO") Then
-                            objForm.DataSources.UserDataSources.Item("U_GRPO").ValueEx = oDT.GetValue("DocEntry", 0).ToString()
+                            objForm.DataSources.UserDataSources.Item("U_GRPO").ValueEx = oDT.GetValue("DocNum", 0).ToString()
+                        End If
+
+                        If (oCFL.UniqueID = "CFL_GRPORNO") Then
+                            objForm.DataSources.UserDataSources.Item("U_GRPORNO").ValueEx = oDT.GetValue("NumAtCard", 0).ToString()
                         End If
 
                     End If
@@ -333,7 +348,147 @@ Public Class clsPostMultipleAPInvoices
             'If GRPO is selected
             If objForm.DataSources.UserDataSources.Item("U_GRPO").ValueEx.Trim() <> "" Then
 
-                Query &= " And T0.""DocEntry"" = " & objForm.DataSources.UserDataSources.Item("U_GRPO").ValueEx.Trim()
+                Query &= " And T0.""DocNum"" = " & objForm.DataSources.UserDataSources.Item("U_GRPO").ValueEx.Trim()
+
+            ElseIf objForm.DataSources.UserDataSources.Item("U_GRPORNO").ValueEx.Trim() <> "" Then
+
+                Query &= " And T0.""NumAtCard"" = " & objForm.DataSources.UserDataSources.Item("U_GRPORNO").ValueEx.Trim()
+
+            Else
+
+                Query &= " And T0.""DocDate"" Between '" & objForm.Items.Item("5").Specific.Value &
+             "' And '" & objForm.Items.Item("7").Specific.Value & "' "
+
+                Query &= " And T0.""BPLId"" = '" & objForm.Items.Item("11").Specific.Value & "' "
+
+            End If
+
+            If objForm.DataSources.UserDataSources.Item("U_SUPCD").ValueEx.Trim() <> "" Then
+                Query &= " And T0.""CardCode"" = '" & objForm.DataSources.UserDataSources.Item("U_SUPCD").ValueEx.Trim() & "' "
+            End If
+
+            Query &= " Group By T0.""DocEntry"", ""DocNum"", T0.""DocDate"", T0.""CardCode"", T0.""CardName"", ""DocTotal"", ""DiscSum"", ""NumAtCard"" "
+            Query &= " Order By T0.""CardName"" ASC, T0.""DocNum"" ASC "
+
+            oGrid.DataTable.ExecuteQuery(Query)
+
+
+            If oGrid.Rows.Count = 0 Then
+                objMain.objApplication.MessageBox("No records found")
+                Exit Sub
+            End If
+            oGrid.Columns.Item("Check").Type = SAPbouiCOM.BoGridColumnType.gct_CheckBox
+            oGrid.Columns.Item("GRPOEntry").Editable = False
+            oGrid.Columns.Item("GRPONo").Editable = False
+            oGrid.Columns.Item("DocDate").Editable = False
+            oGrid.Columns.Item("Supplier Code").Editable = False
+            oGrid.Columns.Item("Supplier Name").Editable = False
+            oGrid.Columns.Item("DocTotal").Editable = False
+            oGrid.Columns.Item("DiscSum").Editable = False
+            oGrid.Columns.Item("SupplierInvNo.").Editable = False
+            oGrid.Columns.Item("Posting Date").Editable = True
+            oGrid.Columns.Item("APInvoiceNo").Editable = False
+            oGrid.Columns.Item("Status").Editable = False
+
+            Dim oEditTextCol As SAPbouiCOM.EditTextColumn = oGrid.Columns.Item("GRPOEntry")
+            oEditTextCol.LinkedObjectType = 20
+
+            Dim oEditTextCol1 As SAPbouiCOM.EditTextColumn = oGrid.Columns.Item("Supplier Code")
+            oEditTextCol1.LinkedObjectType = 2
+
+            oEditTextCol = oGrid.Columns.Item("APInvoiceNo")
+            oEditTextCol.LinkedObjectType = 18
+
+            oGrid.AutoResizeColumns()
+            objForm.Items.Item("8").SetAutoManagedAttribute(SAPbouiCOM.BoAutoManagedAttr.ama_Editable, -1, SAPbouiCOM.BoModeVisualBehavior.mvb_True)
+            For rowIndex As Integer = 0 To oGrid.DataTable.Rows.Count - 1
+                If oGrid.DataTable.GetValue("GRPOEntry", rowIndex) IsNot Nothing Then
+                    Dim lightYellowOle As Integer = ColorTranslator.ToOle(Color.FromArgb(255, 255, 224)) ' LightYellow
+                    lightYellowOle = ColorTranslator.ToOle(Color.YellowGreen)
+                    Dim blackOle As Integer = ColorTranslator.ToOle(Color.Black)
+                    Dim whiteOle As Integer = ColorTranslator.ToOle(Color.FromArgb(231, 236, 240))
+
+
+                    Dim YELLOW As Integer = ColorTranslator.ToOle(Color.Yellow)
+                    Dim BLUE As Integer = ColorTranslator.ToOle(Color.Blue)
+                    Dim isChecked As String = (oGrid.DataTable.GetValue("Check", rowIndex))
+
+                    If Value = "Y" Then
+                        oGrid.CommonSetting.SetRowBackColor(rowIndex + 1, lightYellowOle)
+                        oGrid.CommonSetting.SetRowFontColor(rowIndex + 1, BLUE)
+                    ElseIf Value = "N" Then
+
+                        oGrid.CommonSetting.SetRowBackColor(rowIndex + 1, whiteOle)
+                        oGrid.CommonSetting.SetRowFontColor(rowIndex + 1, blackOle)
+                    Else
+                        oGrid.CommonSetting.SetRowBackColor(rowIndex + 1, whiteOle)
+                        oGrid.CommonSetting.SetRowFontColor(rowIndex + 1, blackOle)
+                    End If
+                End If
+
+
+            Next
+
+            Me.TotalAmount(objForm.UniqueID)
+            objForm.Freeze(False)
+        Catch ex As Exception
+            objForm.Freeze(False)
+            objForm.Items.Item("8").SetAutoManagedAttribute(SAPbouiCOM.BoAutoManagedAttr.ama_Editable, -1, SAPbouiCOM.BoModeVisualBehavior.mvb_True)
+            objMain.objApplication.StatusBar.SetText(ex.Message)
+        End Try
+    End Sub
+
+    Sub LoadGridBasedOnGRPORefEntry(ByVal FormUID As String, ByVal Value As String)
+        Try
+            objForm = objMain.objApplication.Forms.Item(FormUID)
+            'objMain.objApplication.StatusBar.SetText("Loading initiated...please wait a while...", SAPbouiCOM.BoMessageTime.bmt_Long, SAPbouiCOM.BoStatusBarMessageType.smt_Success)
+            objForm.Freeze(True)
+
+            objForm.Items.Item("8").SetAutoManagedAttribute(SAPbouiCOM.BoAutoManagedAttr.ama_Editable, -1, SAPbouiCOM.BoModeVisualBehavior.mvb_False)
+            oGrid = objForm.Items.Item("9").Specific
+            ' oGrid.DataTable = oDt
+
+            'Try
+            '    oGrid.DataTable.Clear()
+            'Catch ex As Exception
+            'End Try
+            If oGrid.DataTable Is Nothing Then
+                oDt = objForm.DataSources.DataTables.Add("DT1")
+            Else
+                oDt = objForm.DataSources.DataTables.Item("DT1")
+            End If
+            oGrid.DataTable = oDt
+
+            Try
+                'Dim whiteOle As Integer = ColorTranslator.ToOle(Color.White)
+                Dim blackOle As Integer = ColorTranslator.ToOle(Color.Black)
+                Dim whiteOle As Integer = ColorTranslator.ToOle(Color.FromArgb(231, 236, 240))
+
+                For rowIndex As Integer = 0 To oGrid.DataTable.Rows.Count - 1
+
+                    oGrid.CommonSetting.SetRowBackColor(rowIndex + 1, whiteOle)
+                    oGrid.CommonSetting.SetRowFontColor(rowIndex + 1, blackOle)
+                Next
+
+                oGrid.DataTable.Clear()
+            Catch ex As Exception
+            End Try
+
+
+            Dim Query As String = " Select '" & Value & "' as ""Check"", T0.""DocEntry"" As ""GRPOEntry"", ""DocNum"" As ""GRPONo"", T0.""DocDate"", T0.""CardCode"" As ""Supplier Code"", T0.""CardName"" As ""Supplier Name"", " &
+                                 " ""DocTotal"", ""DiscSum"", ""NumAtCard"" As ""SupplierInvNo."", " & " CAST(NULL AS DATE) As ""Posting Date"", " &
+                                  " CAST('' AS NVARCHAR(50)) As ""APInvoiceNo"", " & " CAST('' AS NVARCHAR(5000)) As ""Status"" " &
+                                   " From OPDN T0 Inner Join PDN1 T1 On T1.""DocEntry"" = T0.""DocEntry"" " &
+                                   " Where T0.""DocStatus"" = 'O' And T0.""DocType"" = 'I' And T1.""LineStatus"" = 'O' And T0.""CANCELED"" = 'N' "
+
+            'If GRPO is selected
+            If objForm.DataSources.UserDataSources.Item("U_GRPO").ValueEx.Trim() <> "" Then
+
+                Query &= " And T0.""DocNum"" = " & objForm.DataSources.UserDataSources.Item("U_GRPO").ValueEx.Trim()
+
+            ElseIf objForm.DataSources.UserDataSources.Item("U_GRPORNO").ValueEx.Trim() <> "" Then
+
+                Query &= " And T0.""NumAtCard"" = '" & objForm.DataSources.UserDataSources.Item("U_GRPORNO").ValueEx.Trim() & "' "
 
             Else
 

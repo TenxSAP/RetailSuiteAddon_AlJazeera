@@ -862,7 +862,7 @@ Public Class clsStockTransferRequest
                             oDBs_Head.SetValue("U_MEFWHSCD", oDBs_Head.Offset, "")
                             oDBs_Head.SetValue("U_MEFWHSNM", oDBs_Head.Offset, "")
                         End If
-                        Dim QUERY As String = "SELECT  T0.""WhsCode"", T0.""WhsCode"" FROM ""OWHS""  T0 WHERE T0.""BPLid""='" & objComboBox.Value & "'"
+                        Dim QUERY As String = "SELECT  T0.""WhsCode"", T0.""WhsCode"" FROM ""OWHS""  T0 WHERE T0.""BPLid""='" & objComboBox.Value & "' and ""Inactive"" <>'Y'"
                         objComboBox = objForm.Items.Item("6").Specific
                         objMain.objUtilities.ComboBoxLoadValues(objComboBox, QUERY) '" Select T0.""BPLId"" ,  T1.""BPLName"" From USR6 T0 Inner Join " & _
                         '" OBPL T1 On T1.""BPLId"" = T0.""BPLId"" Where ""UserCode"" = '" & objMain.objCompany.UserName & "' Order By T0.""BPLId""  ")
@@ -1380,7 +1380,7 @@ Public Class clsStockTransferRequest
             ' Exit Try
             objForm = objMain.objApplication.Forms.Item(FormUID)
 
-            Dim GetWhsCode As String = " Select ""WhsCode"" From OWHS Where ""BPLid"" = '" & BPLid & "' And IFNULL(""U_Transit"",'') <> 'Yes' "
+            Dim GetWhsCode As String = " Select ""WhsCode"" From OWHS Where ""BPLid"" = '" & BPLid & "' And IFNULL(""U_Transit"",'') <> 'Yes' and ""Inactive""<>'Y'"
             Dim oRsGetWhsCode As SAPbobsCOM.Recordset = objMain.objCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
             oRsGetWhsCode.DoQuery(GetWhsCode)
 

@@ -153,20 +153,60 @@ GotoLst:                    objMain.objExpiry.CreateFormNew(objForm.UniqueID, "O
                             Dim DocNum As String = objForm.Items.Item("7").Specific.Value
                             Dim Series As String = objForm.Items.Item("30").Specific.Value
                             Dim INo As String = objForm.Items.Item("U_GI").Specific.Value
-                            For j As Integer = 1 To objMatrix.VisualRowCount - 1
-                                'GetInTransitWhs = "SELECT T0.""Quantity"", T0.""ItemCode"" ,T0.""U_METWHSCD"",T0.""StockPrice"",T0.""NumPerMsr"",T0.""WhsCode"",T1.""DocNum"" FROM IGE1 T0  inner join OIGE T1 ON T0.""DocEntry""=T1.""DocEntry"" WHERE T0.""DocEntry"" ='" & oDBs_Details.GetValue("BaseEntry", j - 1) & "' And T0.""ItemCode""='" & oDBs_Details.GetValue("ItemCode", j - 1) & "'  "
+                            'For j As Integer = 1 To objMatrix.VisualRowCount - 1
+                            '    'GetInTransitWhs = "SELECT T0.""Quantity"", T0.""ItemCode"" ,T0.""U_METWHSCD"",T0.""StockPrice"",T0.""NumPerMsr"",T0.""WhsCode"",T1.""DocNum"" FROM IGE1 T0  inner join OIGE T1 ON T0.""DocEntry""=T1.""DocEntry"" WHERE T0.""DocEntry"" ='" & oDBs_Details.GetValue("BaseEntry", j - 1) & "' And T0.""ItemCode""='" & oDBs_Details.GetValue("ItemCode", j - 1) & "'  "
 
-                                GetInTransitWhs = "SELECT T1.""Price"" as ""Price"",T1.""StockPrice"",T1.""U_METWHSCD"" As ""ToWareHouse"" from OIGE T0  INNER JOIN IGE1 T1 ON T0.""DocEntry"" = T1.""DocEntry""  WHERE T0.""DocEntry"" ='" & oDBs_Details.GetValue("BaseEntry", j - 1) & "' And T1.""ItemCode""='" & oDBs_Details.GetValue("ItemCode", j - 1) & "'"
-                                oRsGetInTransitWhs = objMain.objCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
-                                oRsGetInTransitWhs.DoQuery(GetInTransitWhs)
+                            '    GetInTransitWhs = "SELECT T1.""Price"" as ""Price"",T1.""StockPrice"",T1.""U_METWHSCD"" As ""ToWareHouse"" from OIGE T0  INNER JOIN IGE1 T1 ON T0.""DocEntry"" = T1.""DocEntry""  WHERE T0.""DocEntry"" ='" & oDBs_Details.GetValue("BaseEntry", j - 1) & "' And T1.""ItemCode""='" & oDBs_Details.GetValue("ItemCode", j - 1) & "'"
+                            '    oRsGetInTransitWhs = objMain.objCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+                            '    oRsGetInTransitWhs.DoQuery(GetInTransitWhs)
 
-                                If objMatrix.Columns.Item("1").Cells.Item(j).Specific.Value <> "" Then
-                                    objMatrix.Columns.Item("10").Cells.Item(j).Specific.Value = oRsGetInTransitWhs.Fields.Item("StockPrice").Value
-                                    objMatrix.Columns.Item("15").Cells.Item(j).Specific.Value = oRsGetInTransitWhs.Fields.Item("ToWareHouse").Value
+                            '    If objMatrix.Columns.Item("1").Cells.Item(j).Specific.Value <> "" Then
+                            '        objMatrix.Columns.Item("10").Cells.Item(j).Specific.Value = oRsGetInTransitWhs.Fields.Item("StockPrice").Value
+                            '        objMatrix.Columns.Item("15").Cells.Item(j).Specific.Value = oRsGetInTransitWhs.Fields.Item("ToWareHouse").Value
 
+
+                            '    End If
+                            'Next
+
+                            For j As Integer = 1 To objMatrix.VisualRowCount
+
+                                If objMatrix.Columns.Item("1").Cells.Item(j).Specific.Value.ToString().Trim() <> "" Then
+
+                                    Dim BaseEntry As String = oDBs_Details.GetValue("BaseEntry", j - 1).ToString().Trim()
+                                    Dim BaseLine As String = oDBs_Details.GetValue("BaseLine", j - 1).ToString().Trim()
+
+                                    Dim ItemsPerUnit As Decimal = Convert.ToDecimal(oDBs_Details.GetValue("NumPerMsr", j - 1))
+
+                                    If ItemsPerUnit <= 0 Then
+                                        ItemsPerUnit = 1
+                                    End If
+
+                                    GetInTransitWhs =
+            "SELECT T1.""StockPrice"",T1.""U_ITMCST"" AS ""ItemCost"", T1.""U_METWHSCD"" AS ""ToWareHouse"" " &
+            "FROM IGE1 T1 " &
+            "WHERE T1.""DocEntry"" = '" & BaseEntry & "' " &
+            "AND T1.""LineNum"" = '" & BaseLine & "'"
+
+                                    oRsGetInTransitWhs = objMain.objCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset)
+
+                                    oRsGetInTransitWhs.DoQuery(GetInTransitWhs)
+
+                                    If Not oRsGetInTransitWhs.EoF Then
+
+                                        Dim GIItemCost As Decimal = Convert.ToDecimal(oRsGetInTransitWhs.Fields.Item("StockPrice").Value)
+
+                                        Dim GRUnitPrice As Decimal = Math.Round(GIItemCost * ItemsPerUnit, 6)
+
+                                        objMatrix.Columns.Item("10").Cells.Item(j).Specific.Value = GRUnitPrice.ToString("0.000000")
+
+                                        objMatrix.Columns.Item("15").Cells.Item(j).Specific.Value = oRsGetInTransitWhs.Fields.Item("ToWareHouse").Value.ToString()
+
+                                    End If
 
                                 End If
+
                             Next
+
 
                             CostBtnFlag = True
                             'GetIsseuNo = "SELECT ""U_GI"" FROM ""OIGN""  T0 WHERE T0.""DocNum"" = '" & DocNum & "' and T0.""Series"" = '" & Series & "' "

@@ -355,8 +355,11 @@ GotoLst:                    objMain.objExpiry.CreateFormNew(objForm.UniqueID, "O
 
                     If pVal.ItemUID = "1" And pVal.BeforeAction = True And (pVal.FormMode = SAPbouiCOM.BoFormMode.fm_ADD_MODE Or pVal.FormMode = SAPbouiCOM.BoFormMode.fm_UPDATE_MODE) Then
 
+                        Dim CancelStatus As String = oDBs_Head.GetValue("CANCELED", 0).Trim()
 
-                        If Me.Validation(objForm.UniqueID) = False Then BubbleEvent = False
+                        If CancelStatus <> "C" Then
+                            If Me.Validation(objForm.UniqueID) = False Then BubbleEvent = False
+                        End If
 
                     End If
 

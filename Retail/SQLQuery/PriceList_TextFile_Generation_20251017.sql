@@ -48,6 +48,23 @@ AND A1."U_Active"='Yes'
 AND A0."U_BPLID" = :BranchID
 AND A1."U_ITMCODE" = A."ItemCode"
 AND A1."U_UOM" = T2."UomCode"
+-- Promotion start date and time validation
+AND (
+    CURRENT_DATE > A0."U_FRMDATE"
+    OR (
+        CURRENT_DATE = A0."U_FRMDATE"
+        AND TO_INT(TO_VARCHAR(CURRENT_TIME, 'HH24MI')) >= A0."U_FRMTIME"
+    )
+)
+
+-- Promotion expiry date and time validation
+AND (
+    CURRENT_DATE < A0."U_TODATE"
+    OR (
+        CURRENT_DATE = A0."U_TODATE"
+        AND TO_INT(TO_VARCHAR(CURRENT_TIME, 'HH24MI')) <= A0."U_TOTIME"
+    )
+)
 ),0) > 0
 
 THEN
@@ -62,6 +79,23 @@ AND A1."U_Active"='Yes'
 AND A0."U_BPLID" = :BranchID
 AND A1."U_ITMCODE" = A."ItemCode"
 AND A1."U_UOM" = T2."UomCode"
+-- Promotion start date and time validation
+AND (
+    CURRENT_DATE > A0."U_FRMDATE"
+    OR (
+        CURRENT_DATE = A0."U_FRMDATE"
+        AND TO_INT(TO_VARCHAR(CURRENT_TIME, 'HH24MI')) >= A0."U_FRMTIME"
+    )
+)
+
+-- Promotion expiry date and time validation
+AND (
+    CURRENT_DATE < A0."U_TODATE"
+    OR (
+        CURRENT_DATE = A0."U_TODATE"
+        AND TO_INT(TO_VARCHAR(CURRENT_TIME, 'HH24MI')) <= A0."U_TOTIME"
+    )
+)
 ),0)
 
 ELSE
@@ -175,6 +209,23 @@ AND A1."U_Active"='Yes'
 AND A0."U_BPLID" = :BranchID
 AND A1."U_ITMCODE" = A."ItemCode"
 AND A1."U_UOM" = T2."UomCode"
+-- Promotion start date and time validation
+AND (
+    CURRENT_DATE > A0."U_FRMDATE"
+    OR (
+        CURRENT_DATE = A0."U_FRMDATE"
+        AND TO_INT(TO_VARCHAR(CURRENT_TIME, 'HH24MI')) >= A0."U_FRMTIME"
+    )
+)
+
+-- Promotion expiry date and time validation
+AND (
+    CURRENT_DATE < A0."U_TODATE"
+    OR (
+        CURRENT_DATE = A0."U_TODATE"
+        AND TO_INT(TO_VARCHAR(CURRENT_TIME, 'HH24MI')) <= A0."U_TOTIME"
+    )
+)
 ),0) > 0
 
 THEN
@@ -189,6 +240,23 @@ AND A1."U_Active"='Yes'
 AND A0."U_BPLID" = :BranchID
 AND A1."U_ITMCODE" = A."ItemCode"
 AND A1."U_UOM" = T2."UomCode"
+-- Promotion start date and time validation
+AND (
+    CURRENT_DATE > A0."U_FRMDATE"
+    OR (
+        CURRENT_DATE = A0."U_FRMDATE"
+        AND TO_INT(TO_VARCHAR(CURRENT_TIME, 'HH24MI')) >= A0."U_FRMTIME"
+    )
+)
+
+-- Promotion expiry date and time validation
+AND (
+    CURRENT_DATE < A0."U_TODATE"
+    OR (
+        CURRENT_DATE = A0."U_TODATE"
+        AND TO_INT(TO_VARCHAR(CURRENT_TIME, 'HH24MI')) <= A0."U_TOTIME"
+    )
+)
 ),0)
 
 ELSE

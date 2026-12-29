@@ -12,7 +12,7 @@ Public Class DatabaseCreation
     ''Dim Version As String = "v1.0.0.32401"
 
 
-    Dim Version As String = "v1.0.0.32598"
+    Dim Version As String = "v1.0.0.32600"
 
 
 #End Region
@@ -212,6 +212,7 @@ Public Class DatabaseCreation
                 objMain.objUtilities.AddAlphaField("IGE1", "METWHSCD", "ToWarehouseCode", 50)
                 objMain.objUtilities.AddAlphaField("IGE1", "METWHSNM", "ToWarehouseName", 100)
                 objMain.objUtilities.AddAlphaField("IGE1", "METBPID", "ToBranch", 50)
+                objMain.objUtilities.AddFloatField("POR1", "Total", "Total", SAPbobsCOM.BoFldSubTypes.st_Price)
 
                 'FOC OPOR
                 objMain.objUtilities.addField("POR1", "FOCGrp", "FOC Group", SAPbobsCOM.BoFieldTypes.db_Alpha, 15, SAPbobsCOM.BoFldSubTypes.st_None, "-,A,B,C,D,E,F,G,H,I,J", "-,A,B,C,D,E,F,G,H,I,J", "-")
@@ -303,6 +304,7 @@ Public Class DatabaseCreation
                 objMain.objUtilities.AddAlphaField("OIGE", "GUID", "GUID", 254)
                 objMain.objUtilities.AddAlphaField("OIGE", "TOWN", "To Warehouse Name", 54)
                 objMain.objUtilities.AddAlphaField("OIGE", "TOBNCH", "To Branch", 54)
+                objMain.objUtilities.AddFloatField("OIGE", "TOTAL", "Total", SAPbobsCOM.BoFldSubTypes.st_Price)
 
                 objMain.objUtilities.AddAlphaField("OOAT", "SUPREBT", "Supplier Rebate", 30)
                 objMain.objUtilities.AddAlphaField("OOAT", "SUPPOST", "Supplier Posting", 30)
